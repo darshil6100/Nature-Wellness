@@ -1,51 +1,76 @@
-import { X } from 'lucide-react';
+import { X, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
+import { sendEmailNotification } from '../services/emailService';
 
 interface ContactFormProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    contactNumber: '',
-    numberOfPeople: 1,
-    requirements: ''
-  });
+interface FormState {
+  name: string;
+  email: string;
+  contactNumber: string;
+  numberOfPeople: number;
+  requirements: string;
+}
 
-  const [submitted, setSubmitted] = useState(false);
+const EMPTY_FORM: FormState = {
+  name: '',
+  email: '',
+  contactNumber: '',
+  numberOfPeople: 1,
+  requirements: '',
+};
+
+export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
+  const [formData, setFormData] = useState<FormState>(EMPTY_FORM);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'success' | 'error' | null>(null);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'numberOfPeople' ? parseInt(value) : value
+      [name]: name === 'numberOfPeople' ? parseInt(value) : value,
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Here you would typically send the form data to your backend
-    console.log('Form submitted:', formData);
-    
-    // Show success message
-    setSubmitted(true);
-    
-    // Reset form and close after 2 seconds
-    setTimeout(() => {
-      setFormData({
-        name: '',
-        email: '',
-        contactNumber: '',
-        numberOfPeople: 1,
-        requirements: ''
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+    setErrorMessage('');
+
+    try {
+      // emailService.sendEmailNotification expects: name, email, phone, package_interest, message
+      // This form doesn't collect a package, so we fold the people count into the message body.
+      await sendEmailNotification({
+        name: formData.name,
+        email: formData.email,
+        contactNumber: formData.contactNumber,
+        numberOfPeople: formData.numberOfPeople,
+        requirements: formData.requirements,
       });
-      setSubmitted(false);
-      onClose();
-    }, 2000);
+
+      setSubmitStatus('success');
+
+      // Reset form and close after a short delay
+      setTimeout(() => {
+        setFormData(EMPTY_FORM);
+        setSubmitStatus(null);
+        onClose();
+      }, 2000);
+    } catch (error) {
+      console.error('Failed to submit inquiry:', error);
+      setSubmitStatus('error');
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Failed to submit. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -63,11 +88,11 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
           </button>
         </div>
 
-        {submitted ? (
+        {submitStatus === 'success' ? (
           <div className="p-8 text-center">
             <div className="mb-4">
               <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">✓</span>
+                <CheckCircle className="w-8 h-8 text-emerald-600" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">Thank You!</h3>
               <p className="text-gray-600">Your inquiry has been received. We'll get back to you soon.</p>
@@ -75,6 +100,16 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            {submitStatus === 'error' && (
+              <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-red-800 font-semibold text-sm">Failed to submit</p>
+                  <p className="text-red-600 text-sm mt-0.5">{errorMessage}</p>
+                </div>
+              </div>
+            )}
+
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Full Name *
@@ -85,7 +120,8 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                disabled={isSubmitting}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Enter your name"
               />
             </div>
@@ -100,7 +136,8 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                disabled={isSubmitting}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Enter your email"
               />
             </div>
@@ -115,7 +152,8 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
                 value={formData.contactNumber}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                disabled={isSubmitting}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Enter your phone number"
               />
             </div>
@@ -131,7 +169,8 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
                 onChange={handleChange}
                 min="1"
                 required
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                disabled={isSubmitting}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
             </div>
 
@@ -144,7 +183,8 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
                 value={formData.requirements}
                 onChange={handleChange}
                 rows={4}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all resize-none"
+                disabled={isSubmitting}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Tell us about your wellness goals and any special requirements..."
               ></textarea>
             </div>
@@ -153,15 +193,24 @@ export default function ContactForm({ isOpen, onClose }: ContactFormProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-all"
+                disabled={isSubmitting}
+                className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all hover:scale-105"
+                disabled={isSubmitting}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
               >
-                Submit Inquiry
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  'Submit Inquiry'
+                )}
               </button>
             </div>
           </form>

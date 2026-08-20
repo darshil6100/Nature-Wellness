@@ -1,6 +1,14 @@
-import { Leaf, Mail, Phone, MapPin, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
+import { Leaf, Mail, Phone, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
 
-export default function Footer() {
+interface FooterProps {
+  onOpenContactForm: () => void;
+}
+
+export default function Footer({ onOpenContactForm }: FooterProps) {
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <footer id="contact" className="relative bg-gradient-to-b from-emerald-900 to-emerald-950 text-white">
       <div className="absolute inset-0 opacity-5">
@@ -43,22 +51,57 @@ export default function Footer() {
           <div>
             <h3 className="text-xl font-bold mb-6">Quick Links</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">About Us</a></li>
-              <li><a href="#services" className="text-white/80 hover:text-white transition-colors">Our Services</a></li>
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Pricing Plans</a></li>
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Success Stories</a></li>
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Blog</a></li>
+              <li>
+                <button onClick={() => scrollTo('about')} className="text-white/80 hover:text-white transition-colors text-left">
+                  About Me
+                </button>
+              </li>
+              <li>
+                <button onClick={() => scrollTo('services')} className="text-white/80 hover:text-white transition-colors text-left">
+                  Our Services
+                </button>
+              </li>
+              <li>
+                <button onClick={() => scrollTo('features')} className="text-white/80 hover:text-white transition-colors text-left">
+                  Features
+                </button>
+              </li>
+              <li>
+                <button onClick={onOpenContactForm} className="text-white/80 hover:text-white transition-colors text-left">
+                  Book a Session
+                </button>
+              </li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-xl font-bold mb-6">Services</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Online Yoga</a></li>
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Meditation</a></li>
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Counselling</a></li>
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Diet Plans</a></li>
-              <li><a href="#" className="text-white/80 hover:text-white transition-colors">Group Sessions</a></li>
+              <li>
+                <button onClick={() => scrollTo('services')} className="text-white/80 hover:text-white transition-colors text-left">
+                  Online Yoga
+                </button>
+              </li>
+              <li>
+                <button onClick={() => scrollTo('services')} className="text-white/80 hover:text-white transition-colors text-left">
+                  Meditation
+                </button>
+              </li>
+              <li>
+                <button onClick={() => scrollTo('services')} className="text-white/80 hover:text-white transition-colors text-left">
+                  Counselling
+                </button>
+              </li>
+              <li>
+                <button onClick={() => scrollTo('services')} className="text-white/80 hover:text-white transition-colors text-left">
+                  Diet Plans
+                </button>
+              </li>
+              <li>
+                <button onClick={() => scrollTo('services')} className="text-white/80 hover:text-white transition-colors text-left">
+                  Group Sessions
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -80,7 +123,7 @@ export default function Footer() {
         <div className="border-t border-white/10 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-white/60 text-sm">
-              © 2024 Nature Wellness. All rights reserved.
+              © 2026 Nature Wellness. All rights reserved.
             </p>
             <div className="flex gap-6 text-sm">
               <a href="#" className="text-white/60 hover:text-white transition-colors">Privacy Policy</a>

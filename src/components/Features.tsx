@@ -1,5 +1,9 @@
 import { Shield, Clock, Award, Users, Video, Calendar } from 'lucide-react';
 
+interface FeaturesProps {
+  onOpenContactForm: () => void;
+}
+
 const features = [
   {
     icon: Video,
@@ -33,7 +37,7 @@ const features = [
   }
 ];
 
-export default function Features() {
+export default function Features({ onOpenContactForm }: FeaturesProps) {
   return (
     <section id="features" className="py-24 px-6 relative">
       <div
@@ -87,7 +91,10 @@ export default function Features() {
               </div>
             </div>
 
-            <button className="mt-8 bg-white text-emerald-800 px-8 py-4 rounded-full font-bold text-lg hover:bg-emerald-50 transition-all hover:scale-105 hover:shadow-2xl">
+            <button
+              onClick={onOpenContactForm}
+              className="mt-8 bg-white text-emerald-800 px-8 py-4 rounded-full font-bold text-lg hover:bg-emerald-50 transition-all hover:scale-105 hover:shadow-2xl"
+            >
               Start Your Journey Today
             </button>
           </div>
